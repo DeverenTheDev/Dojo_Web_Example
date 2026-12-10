@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact | Dev Ixample Mebsite Art</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="page">
+    <h1>Contact Us</h1>
+    <p>
+      123 Example Street, Salt Lake City, UT 84101<br>
+      <a href="mailto:info@example.com">info@example.com</a><br>
+      801-555-5555
+    </p>
+
+    <form class="form" id="contact-form">
+      <label for="c-name">Name</label>
+      <input id="c-name" type="text" required>
+
+      <label for="c-email">Email</label>
+      <input id="c-email" type="email" required>
+
+      <label for="c-phone">Phone Number</label>
+      <input id="c-phone" type="tel">
+
+      <label for="c-msg">Message</label>
+      <textarea id="c-msg" required></textarea>
+
+      <p><button class="btn" type="submit">Submit</button></p>
+      <div class="thanks" id="thanks" hidden>Thank you for your message! (Example only - nothing was sent.)</div>
+    </form>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('contact-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      document.getElementById('thanks').hidden = false;
+      this.reset();
+    });
+  </script>
+</body>
+</html>
