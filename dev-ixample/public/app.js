@@ -8,7 +8,8 @@
     ['Events', 'events.html'],
     ['About', 'about.html'],
     ['Contact', 'contact.html'],
-    ['Checkin', 'checkin.html']
+    ['Checkin', 'checkin.html'],
+    ['Pay', 'pay.html']
   ];
 
   // Inline SVG icons (24x24, filled with currentColor)
