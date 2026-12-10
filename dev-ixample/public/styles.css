@@ -10,6 +10,8 @@
 
 * { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -177,6 +179,7 @@ h3 { margin: 0 0 6px; }
   cursor: pointer;
 }
 .btn:hover { background: #800018; }
+.btn:disabled { background: #999; cursor: default; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
 .card { border: 1px solid var(--ink); padding: 14px 16px; background: var(--paper); }
@@ -213,7 +216,6 @@ table.sched th { background: var(--ink); color: var(--paper); }
   z-index: 1000;
   padding: 16px;
 }
-.modal[hidden] { display: none; }
 .modal-box {
   background: var(--paper);
   border: 3px solid var(--ink);
@@ -235,6 +237,15 @@ table.sched th { background: var(--ink); color: var(--paper); }
 }
 
 /* ---------- Check-in page ---------- */
+.checkin-banner {
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+  text-align: center;
+  padding: 12px;
+  margin-bottom: 18px;
+}
+
 .checkin-section { border: 1px solid var(--ink); padding: 16px; margin-bottom: 18px; width: 100%; }
 .checkin-section h2 { margin-top: 0; text-align: center; }
 
@@ -247,6 +258,12 @@ table.sched th { background: var(--ink); color: var(--paper); }
   cursor: pointer;
   text-align: center;
 }
+
+/* recent check-ins for the selected student */
+.history { margin-top: 14px; font-size: 0.92rem; color: var(--muted); }
+.history h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; text-align: center; }
+.history ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.history li { padding: 4px 0; border-top: 1px solid var(--line); text-align: center; }
 
 /* class (left) + time (right); the wide gap is where the curves are drawn */
 .two-col {
@@ -313,7 +330,6 @@ table.sched th { background: var(--ink); color: var(--paper); }
   z-index: 1000;
   padding: 16px;
 }
-.picker[hidden] { display: none; }
 .picker-box {
   background: var(--paper);
   border: 3px solid var(--ink);
@@ -332,7 +348,15 @@ table.sched th { background: var(--ink); color: var(--paper); }
   font-weight: 800;
   text-transform: uppercase;
 }
-.picker-cancel { background: none; border: 2px solid var(--ink); padding: 4px 10px; font-weight: 700; cursor: pointer; }
+.picker-actions { display: flex; gap: 8px; }
+.picker-btn {
+  background: none;
+  border: 2px solid var(--ink);
+  padding: 4px 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.picker-btn:hover { background: #eee; }
 .picker-list { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .picker-list button {
   display: block;
@@ -346,6 +370,7 @@ table.sched th { background: var(--ink); color: var(--paper); }
   cursor: pointer;
 }
 .picker-list button:hover, .picker-list button:focus { background: #eee; outline: none; }
+.picker-msg { padding: 16px; color: var(--muted); text-align: center; }
 
 /* ---------- Debug section ---------- */
 .debug {

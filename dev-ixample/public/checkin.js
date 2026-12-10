@@ -7,23 +7,16 @@
   var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var SCHEDULE = window.CLASS_SCHEDULE || {};
 
-  var NAMES = [
-    'Adams, Olivia', 'Baker, Liam', 'Carter, Emma', 'Davis, Noah', 'Evans, Ava',
-    'Foster, Mason', 'Garcia, Sophia', 'Harris, Lucas', 'Ingram, Mia', 'Jackson, Ethan',
-    'Kim, Amelia', 'Lopez, Logan', 'Martinez, Harper', 'Nguyen, Elijah', 'Ortiz, Ella',
-    'Patel, James', 'Quinn, Grace', 'Reyes, Henry', 'Smith, Chloe', 'Taylor, Jack',
-    'Underwood, Zoe', 'Vargas, Owen', 'Walker, Lily', 'Xiong, Caleb', 'Young, Nora',
-    'Zimmerman, Isaac', 'Allen, Hannah', 'Brooks, Wyatt', 'Cole, Layla', 'Dunn, Leo',
-    'Ellis, Aria', 'Fisher, Eli', 'Grant, Stella', 'Hughes, Dylan', 'Irwin, Ruby',
-    'Jensen, Aaron', 'Knight, Violet', 'Lane, Gavin', 'Moore, Hazel', 'Nash, Felix'
-  ].sort(function (a, b) { return a.localeCompare(b); });
-
   /* ---------- elements ---------- */
   var input = document.getElementById('student-input');
   var picker = document.getElementById('picker');
   var list = document.getElementById('picker-list');
   var twoCol = document.getElementById('class-time');
   var svg = document.getElementById('link-layer');
+  var banner = document.getElementById('checkin-banner');
+  var historyBox = document.getElementById('history');
+  var historyList = document.getElementById('history-list');
+  var checkinBtn = document.getElementById('checkin-btn');
   var dbgAuto = document.getElementById('dbg-auto');
   var dbgTime = document.getElementById('dbg-time');
   var dbgDay = document.getElementById('dbg-day');
@@ -32,6 +25,9 @@
 
   var classInputs = [].slice.call(document.querySelectorAll('input[name="class"]'));
   var timeInputs = [].slice.call(document.querySelectorAll('input[name="time"]'));
+
+  var currentStudentId = null;
+  var bannerTimer = null;
 
   /* ---------- helpers ---------- */
   function toMins(t) {
@@ -202,24 +198,99 @@
     i.addEventListener('change', onClassChanged);
   });
 
-  /* ---------- name picker ---------- */
-  NAMES.forEach(function (n) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = n;
-    b.addEventListener('click', function () {
-      input.value = n;
-      picker.hidden = true;
-      runPrediction();
-    });
-    list.appendChild(b);
-  });
+  /* ---------- form reset ---------- */
+  function hideHistory() {
+    historyBox.hidden = true;
+    historyList.innerHTML = '';
+  }
+
+  // clears the name box, class/time selections, bold/gray styling and curves
+  function resetForm() {
+    input.value = '';
+    currentStudentId = null;
+    hideHistory();
+    clearStyles();
+    clearSelections();
+    svg.innerHTML = '';
+  }
+
+  function showBanner(text) {
+    banner.textContent = text;
+    banner.hidden = false;
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () { banner.hidden = true; }, 8000);
+  }
+
+  /* ---------- history (from the database) ---------- */
+  function showHistory(studentId) {
+    hideHistory();
+
+    fetch('/api/students/' + studentId + '/checkins')
+      .then(function (res) {
+        if (!res.ok) throw new Error('bad response');
+        return res.json();
+      })
+      .then(function (rows) {
+        if (currentStudentId !== studentId) return; // user already picked someone else
+        if (!rows.length) return;
+
+        rows.forEach(function (r) {
+          var li = document.createElement('li');
+          var when = new Date(r.checkedInAt).toLocaleDateString(undefined, {
+            weekday: 'short', month: 'short', day: 'numeric'
+          });
+          li.textContent = when + ' - ' + r.className + ' (' + r.classTime + ')';
+          historyList.appendChild(li);
+        });
+        historyBox.hidden = false;
+      })
+      .catch(function () { /* history is optional; ignore errors */ });
+  }
+
+  /* ---------- name picker (names come from the database) ---------- */
+  function choose(student) {
+    input.value = student.name;
+    currentStudentId = student.id;
+    picker.hidden = true;
+    showHistory(student.id);
+    runPrediction();
+  }
+
+  function loadStudents() {
+    fetch('/api/students')
+      .then(function (res) {
+        if (!res.ok) throw new Error('bad response');
+        return res.json();
+      })
+      .then(function (students) {
+        list.innerHTML = '';
+        students.forEach(function (s) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = s.name;
+          b.addEventListener('click', function () { choose(s); });
+          list.appendChild(b);
+        });
+      })
+      .catch(function () {
+        list.innerHTML = '';
+        var msg = document.createElement('div');
+        msg.className = 'picker-msg';
+        msg.textContent = 'Could not load names. Check the database connection and reload.';
+        list.appendChild(msg);
+      });
+  }
+  loadStudents();
 
   input.addEventListener('click', function () {
     picker.hidden = false;
     list.scrollTop = 0;
   });
   document.getElementById('picker-cancel').addEventListener('click', function () {
+    picker.hidden = true;
+  });
+  document.getElementById('picker-none').addEventListener('click', function () {
+    resetForm();
     picker.hidden = true;
   });
   picker.addEventListener('click', function (e) {
@@ -230,16 +301,41 @@
   });
 
   /* ---------- check in button ---------- */
-  document.getElementById('checkin-btn').addEventListener('click', function () {
+  checkinBtn.addEventListener('click', function () {
     var out = document.getElementById('checkin-result');
     var cls = selectedValue('class');
     var time = selectedValue('time');
 
-    if (!input.value || !cls || !time) {
+    if (!currentStudentId || !cls || !time) {
       out.textContent = 'Please choose a name, a class, and a time.';
       return;
     }
-    out.textContent = 'Checked in: ' + input.value + ' - ' + cls + ' at ' + time + ' (example only).';
+
+    var name = input.value;
+    checkinBtn.disabled = true;
+    out.textContent = 'Saving...';
+
+    fetch('/api/checkins', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ studentId: currentStudentId, className: cls, classTime: time })
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error('bad response');
+        return res.json();
+      })
+      .then(function () {
+        out.textContent = '';
+        resetForm();
+        showBanner('Checked in: ' + name + ' - ' + cls + ' at ' + time);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      })
+      .catch(function () {
+        out.textContent = 'Could not save the check-in. Please try again.';
+      })
+      .then(function () {
+        checkinBtn.disabled = false;
+      });
   });
 
   /* ---------- debug panel ---------- */

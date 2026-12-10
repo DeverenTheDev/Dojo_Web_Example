@@ -13,10 +13,18 @@
   <main class="page">
     <h1 class="center">Checkin</h1>
 
+    <!-- confirmation shown after a successful check-in (visible after scrolling to top) -->
+    <div class="checkin-banner" id="checkin-banner" role="status" hidden></div>
+
     <!-- Student Name Section (full width) -->
     <section class="checkin-section" id="student-section">
       <h2>Student Name</h2>
       <input type="text" id="student-input" placeholder="Tap to choose your name" readonly autocomplete="off">
+
+      <div class="history" id="history" hidden>
+        <h3>Recent check-ins</h3>
+        <ul id="history-list"></ul>
+      </div>
     </section>
 
     <!-- Class Section (left) + Time Section (right) share one div -->
@@ -94,7 +102,10 @@
     <div class="picker-box" role="dialog" aria-modal="true" aria-label="Select a student name">
       <div class="picker-head">
         <span>Select a name</span>
-        <button type="button" class="picker-cancel" id="picker-cancel">Cancel</button>
+        <div class="picker-actions">
+          <button type="button" class="picker-btn" id="picker-none">None</button>
+          <button type="button" class="picker-btn" id="picker-cancel">Cancel</button>
+        </div>
       </div>
       <div class="picker-list" id="picker-list"></div>
     </div>
