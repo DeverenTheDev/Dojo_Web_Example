@@ -51,13 +51,15 @@
 
     header.className = 'site-header';
     header.innerHTML =
-      '<div class="hdr-inner topbar">' +
+      // line 1: logo + title on the left, page buttons on the right
+      '<div class="hdr-inner hdr-row1">' +
         '<a class="brand" href="index.html"><img src="logo.svg" alt="Logo"><span>' + SITE_NAME + '</span></a>' +
+        '<nav class="nav">' +
+          '<button type="button" class="nav-toggle" id="nav-toggle">&#9776; Menu</button>' +
+          '<ul id="nav-list">' + navHtml + '</ul>' +
+        '</nav>' +
       '</div>' +
-      '<nav class="nav"><div class="hdr-inner">' +
-        '<button type="button" class="nav-toggle" id="nav-toggle">&#9776; Menu</button>' +
-        '<ul id="nav-list">' + navHtml + '</ul>' +
-      '</div></nav>' +
+      // line 2: socials + phone, right justified
       '<div class="hdr-inner subbar">' +
         '<div class="socials">' + socialsHtml + '</div>' +
         '<a class="phone" href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE + '</a>' +

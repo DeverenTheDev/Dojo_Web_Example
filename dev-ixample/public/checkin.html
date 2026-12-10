@@ -11,7 +11,7 @@
   <header id="site-header"></header>
 
   <main class="page">
-    <h1>Checkin</h1>
+    <h1 class="center">Checkin</h1>
 
     <!-- Student Name Section (full width) -->
     <section class="checkin-section" id="student-section">
@@ -21,8 +21,10 @@
 
     <!-- Class Section (left) + Time Section (right) share one div -->
     <div class="two-col" id="class-time">
-      <fieldset id="class-section">
-        <legend>Class</legend>
+      <svg class="link-layer" id="link-layer" aria-hidden="true"></svg>
+
+      <section class="col" id="class-section" role="radiogroup" aria-labelledby="class-title">
+        <h2 id="class-title">Class</h2>
         <label class="radio-row"><input type="radio" name="class" value="Muay Thai"> Muay Thai</label>
         <label class="radio-row"><input type="radio" name="class" value="BJJ Gracie Jiu-Jitsu"> BJJ Gracie Jiu-Jitsu</label>
         <label class="radio-row"><input type="radio" name="class" value="CSW Combat Submission Wrestling"> CSW Combat Submission Wrestling</label>
@@ -30,10 +32,12 @@
         <label class="radio-row"><input type="radio" name="class" value="Kali"> Kali</label>
         <label class="radio-row"><input type="radio" name="class" value="Wing Chun"> Wing Chun</label>
         <label class="radio-row"><input type="radio" name="class" value="JKD Jeet Kune Do"> JKD Jeet Kune Do</label>
-      </fieldset>
+      </section>
 
-      <fieldset id="time-section">
-        <legend>Time</legend>
+      <section class="col" id="time-section" role="radiogroup" aria-labelledby="time-title">
+        <h2 id="time-title">Time</h2>
+        <label class="radio-row"><input type="radio" name="time" value="6:00am"> 6:00am</label>
+        <label class="radio-row"><input type="radio" name="time" value="9:00am"> 9:00am</label>
         <label class="radio-row"><input type="radio" name="time" value="10:00am"> 10:00am</label>
         <label class="radio-row"><input type="radio" name="time" value="11:00am"> 11:00am</label>
         <label class="radio-row"><input type="radio" name="time" value="12:00pm"> 12:00pm</label>
@@ -44,12 +48,45 @@
         <label class="radio-row"><input type="radio" name="time" value="5:30pm"> 5:30pm</label>
         <label class="radio-row"><input type="radio" name="time" value="6:30pm"> 6:30pm</label>
         <label class="radio-row"><input type="radio" name="time" value="7:30pm"> 7:30pm</label>
+        <label class="radio-row"><input type="radio" name="time" value="8:00pm"> 8:00pm</label>
         <label class="radio-row"><input type="radio" name="time" value="9:00pm"> 9:00pm</label>
-      </fieldset>
+      </section>
     </div>
 
     <button type="button" class="btn" id="checkin-btn">Check In</button>
     <div class="checkin-result" id="checkin-result"></div>
+
+    <!-- Debug section -->
+    <section class="debug" id="debug">
+      <h2>Debug</h2>
+
+      <label class="dbg-row">
+        <input type="checkbox" id="dbg-auto" checked>
+        Auto-select enabled
+      </label>
+
+      <div class="dbg-row">
+        <label for="dbg-time">Time override</label>
+        <input type="time" id="dbg-time">
+      </div>
+
+      <div class="dbg-row">
+        <label for="dbg-day">Day override</label>
+        <select id="dbg-day">
+          <option value="">Today</option>
+          <option value="0">Sunday</option>
+          <option value="1">Monday</option>
+          <option value="2">Tuesday</option>
+          <option value="3">Wednesday</option>
+          <option value="4">Thursday</option>
+          <option value="5">Friday</option>
+          <option value="6">Saturday</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn-plain" id="dbg-reset">Use live time</button>
+      <div class="dbg-readout" id="dbg-readout"></div>
+    </section>
   </main>
 
   <!-- Name picker overlay -->
@@ -65,60 +102,7 @@
 
   <footer id="site-footer"></footer>
   <script src="app.js"></script>
-  <script>
-    (function () {
-      var NAMES = [
-        'Adams, Olivia', 'Baker, Liam', 'Carter, Emma', 'Davis, Noah', 'Evans, Ava',
-        'Foster, Mason', 'Garcia, Sophia', 'Harris, Lucas', 'Ingram, Mia', 'Jackson, Ethan',
-        'Kim, Amelia', 'Lopez, Logan', 'Martinez, Harper', 'Nguyen, Elijah', 'Ortiz, Ella',
-        'Patel, James', 'Quinn, Grace', 'Reyes, Henry', 'Smith, Chloe', 'Taylor, Jack',
-        'Underwood, Zoe', 'Vargas, Owen', 'Walker, Lily', 'Xiong, Caleb', 'Young, Nora',
-        'Zimmerman, Isaac', 'Allen, Hannah', 'Brooks, Wyatt', 'Cole, Layla', 'Dunn, Leo',
-        'Ellis, Aria', 'Fisher, Eli', 'Grant, Stella', 'Hughes, Dylan', 'Irwin, Ruby',
-        'Jensen, Aaron', 'Knight, Violet', 'Lane, Gavin', 'Moore, Hazel', 'Nash, Felix'
-      ].sort(function (a, b) { return a.localeCompare(b); });
-
-      var input = document.getElementById('student-input');
-      var picker = document.getElementById('picker');
-      var list = document.getElementById('picker-list');
-
-      NAMES.forEach(function (n) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = n;
-        b.addEventListener('click', function () {
-          input.value = n;
-          picker.hidden = true;
-        });
-        list.appendChild(b);
-      });
-
-      input.addEventListener('click', function () {
-        picker.hidden = false;
-        list.scrollTop = 0;
-      });
-      document.getElementById('picker-cancel').addEventListener('click', function () {
-        picker.hidden = true;
-      });
-      picker.addEventListener('click', function (e) {
-        if (e.target === picker) picker.hidden = true;
-      });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') picker.hidden = true;
-      });
-
-      document.getElementById('checkin-btn').addEventListener('click', function () {
-        var cls = document.querySelector('input[name="class"]:checked');
-        var time = document.querySelector('input[name="time"]:checked');
-        var out = document.getElementById('checkin-result');
-
-        if (!input.value || !cls || !time) {
-          out.textContent = 'Please choose a name, a class, and a time.';
-          return;
-        }
-        out.textContent = 'Checked in: ' + input.value + ' - ' + cls.value + ' at ' + time.value + ' (example only).';
-      });
-    })();
-  </script>
+  <script src="schedule-data.js"></script>
+  <script src="checkin.js"></script>
 </body>
 </html>
